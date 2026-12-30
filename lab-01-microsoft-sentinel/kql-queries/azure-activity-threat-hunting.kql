@@ -1,0 +1,70 @@
+
+// Lab 01 - Azure Activity Threat Hunting
+// Environment: Authorized Personal Azure Lab
+// Completed: December 30, 2026
+// Execute each query independently.
+
+// Query 01 - Basic KQL execution
+print Message = "My first SOC Analyst KQL query"
+
+
+// Query 02 - Verify Azure Activity log ingestion
+AzureActivity
+| take 10
+
+
+// Query 03 - Investigate recent Azure activity
+AzureActivity
+| where TimeGenerated > ago(24h)
+| project TimeGenerated, OperationNameValue,
+    ActivityStatusValue, ResourceGroup
+| order by TimeGenerated desc
+
+
+// Query 04 - Identify failed operations
+AzureActivity
+| where TimeGenerated > ago(24h)
+| where ActivityStatusValue in~ ("Failed", "Failure")
+| project TimeGenerated, OperationNameValue,
+    ActivityStatusValue, ResourceGroup, Caller
+| order by TimeGenerated desc
+
+
+// Query 05 - Summarize activity by status
+AzureActivity
+| where TimeGenerated > ago(24h)
+| summarize TotalEvents = count() by ActivityStatusValue
+| order by TotalEvents desc
+
+
+// Query 06 - Identify active resource groups
+AzureActivity
+| where TimeGenerated > ago(24h)
+| where isnotempty(ResourceGroup)
+| summarize TotalEvents = count() by ResourceGroup
+| order by TotalEvents desc
+
+
+// Query 07 - Visualize activity over time
+AzureActivity
+| where TimeGenerated > ago(24h)
+| summarize TotalEvents = count() by bin(TimeGenerated, 1h)
+| render timechart
+
+
+// Query 08 - Hunt for RBAC role assignment activity
+AzureActivity
+| where TimeGenerated > ago(24h)
+| where OperationNameValue contains "roleAssignments"
+| project TimeGenerated, OperationNameValue,
+    ActivityStatusValue, Caller
+| order by TimeGenerated desc
+
+
+// Query 09 - Hunt for resource deletion activity
+AzureActivity
+| where TimeGenerated > ago(24h)
+| where OperationNameValue endswith "/delete"
+| project TimeGenerated, OperationNameValue,
+    ActivityStatusValue, ResourceGroup, Caller
+| order by TimeGenerated desc
