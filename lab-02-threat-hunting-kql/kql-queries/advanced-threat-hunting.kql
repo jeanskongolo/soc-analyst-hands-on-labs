@@ -1,0 +1,151 @@
+// =====================================================
+// Lab 02 - Threat Hunting and Advanced KQL
+// Author: Jeanjaques Kongolo
+// Platform: Microsoft Sentinel / Azure Log Analytics
+// Data source: AzureActivity
+// Purpose: SOC Analyst training and SC-200 preparation
+// Execute each query separately.
+// =====================================================
+
+
+// QUERY 01 - Log Ingestion Verification
+
+AzureActivity
+| where TimeGenerated > ago(24h)
+| summarize TotalEvents = count(),
+    LatestEvent = max(TimeGenerated)
+
+
+// QUERY 02 - Activity Status Analysis
+
+AzureActivity
+| where TimeGenerated > ago(24h)
+| summarize EventCount = count() by ActivityStatusValue
+| order by EventCount desc
+
+
+// QUERY 03 - Failed Operations Hunt
+
+AzureActivity
+| where TimeGenerated > ago(7d)
+| where ActivityStatusValue in~ ("Failure", "Failed")
+| project TimeGenerated, OperationNameValue,
+    ActivityStatusValue, Caller, ResourceGroup
+| order by TimeGenerated desc
+
+
+// QUERY 04 - Operation Activity Baseline
+
+AzureActivity
+| where TimeGenerated > ago(7d)
+| summarize TotalEvents = count(),
+    SuccessfulEvents = countif(
+        ActivityStatusValue in~ ("Success", "Succeeded")),
+    FailedEvents = countif(
+        ActivityStatusValue in~ ("Failure", "Failed"))
+    by OperationNameValue
+| order by TotalEvents desc
+| take 10
+
+
+// QUERY 05 - Storage Account Key Access Hunt
+
+AzureActivity
+| where TimeGenerated > ago(7d)
+| where OperationNameValue =~
+    "Microsoft.Storage/storageAccounts/listKeys/action"
+| where ActivityStatusValue in~ ("Success", "Succeeded")
+| project TimeGenerated, Caller, CallerIpAddress,
+    ResourceGroup, ResourceId, ActivityStatusValue
+| order by TimeGenerated desc
+
+
+// QUERY 06 - Storage Key Event Correlation
+
+let KeyAccess = AzureActivity
+| where TimeGenerated > ago(7d)
+| where OperationNameValue =~
+    "Microsoft.Storage/storageAccounts/listKeys/action"
+| where isnotempty(CorrelationId)
+| distinct CorrelationId;
+AzureActivity
+| where TimeGenerated > ago(7d)
+| where CorrelationId in (KeyAccess)
+| project TimeGenerated, OperationNameValue,
+    ActivityStatusValue, Caller, CorrelationId
+| order by TimeGenerated asc
+
+
+// QUERY 07 - Privilege Escalation Hunt
+
+AzureActivity
+| where TimeGenerated > ago(7d)
+| where OperationNameValue in~ (
+    "Microsoft.Authorization/roleAssignments/write",
+    "Microsoft.Authorization/roleAssignments/delete",
+    "Microsoft.Authorization/roleDefinitions/write"
+)
+| where ActivityStatusValue in~ ("Success", "Succeeded")
+| project TimeGenerated, OperationNameValue,
+    Caller, CallerIpAddress, ResourceId
+| order by TimeGenerated desc
+
+
+// QUERY 08 - Resource Deletion Hunt
+
+AzureActivity
+| where TimeGenerated > ago(7d)
+| where OperationNameValue endswith "/delete"
+| where ActivityStatusValue in~ ("Success", "Succeeded")
+| project TimeGenerated, OperationNameValue,
+    Caller, CallerIpAddress, ResourceGroup, ResourceId
+| order by TimeGenerated desc
+
+
+// QUERY 09 - Deletion Caller Behavior Analysis
+
+let DeletionCallers = AzureActivity
+| where TimeGenerated > ago(7d)
+| where OperationNameValue endswith "/delete"
+| where ActivityStatusValue in~ ("Success", "Succeeded")
+| where isnotempty(Caller)
+| distinct Caller;
+AzureActivity
+| where TimeGenerated > ago(7d)
+| where Caller in (DeletionCallers)
+| summarize TotalEvents = count()
+    by OperationNameValue, ResourceGroup
+| order by TotalEvents desc
+
+
+// QUERY 10 - Activity Timeline Visualization
+
+AzureActivity
+| where TimeGenerated > ago(7d)
+| summarize TotalEvents = count()
+    by bin(TimeGenerated, 1h)
+| order by TimeGenerated asc
+| render timechart
+
+
+// QUERY 11 - Security Monitoring Changes
+
+AzureActivity
+| where TimeGenerated > ago(7d)
+| where OperationNameValue in~ (
+    "Microsoft.Insights/diagnosticSettings/write",
+    "Microsoft.Insights/diagnosticSettings/delete",
+    "Microsoft.SecurityInsights/alertRules/write",
+    "Microsoft.SecurityInsights/alertRules/delete"
+)
+| where ActivityStatusValue in~ ("Success", "Succeeded")
+| summarize TotalEvents = count(),
+    FirstSeen = min(TimeGenerated),
+    LastSeen = max(TimeGenerated)
+    by OperationNameValue
+| order by TotalEvents desc
+
+
+// =====================================================
+// END OF LAB 02 KQL QUERIES
+// =====================================================
