@@ -25,9 +25,9 @@ This repository documents my hands-on cybersecurity training and preparation for
 
 | Lab | Project | Status |
 |---|---|---|
-| 01 | Microsoft Sentinel and Incident Response | Completed |
-| 02 | Microsoft Entra ID Security Monitoring | Planned |
-| 03 | Advanced KQL Threat Hunting | Planned |
+| 01 | [Microsoft Sentinel and Incident Response](./lab-01-microsoft-sentinel) | Completed |
+| 02 | [Threat Hunting and Advanced KQL](./lab-02-threat-hunting-kql) | Completed |
+| 03 | Microsoft Entra ID Security Monitoring | Next |
 | 04 | Windows Endpoint Security Monitoring | Planned |
 | 05 | Microsoft Defender for Endpoint | Planned |
 | 06 | Network Security Analysis | Planned |
@@ -35,6 +35,7 @@ This repository documents my hands-on cybersecurity training and preparation for
 | 08 | SOAR and Automated Incident Response | Planned |
 | 09 | Controlled Attack Detection | Planned |
 | 10 | Final SOC Analyst Project | Planned |
+
 
 ## Lab 01 - Microsoft Sentinel and Incident Response
 
@@ -61,3 +62,40 @@ Completed December 30, 2026.
 All exercises are conducted in an authorized personal Azure lab environment. Sensitive identifiers are removed from public evidence.
 
 These projects represent hands-on training, not production SOC employment experience.
+
+## Lab 02 - Threat Hunting and Advanced KQL
+
+Technical exercises completed December 31, 2026.
+Portfolio documented January 1, 2027.
+
+- Executed 11 advanced KQL threat hunting queries.
+- Established an Azure Activity baseline.
+- Investigated sensitive storage account key retrieval.
+- Correlated related security event records.
+- Hunted for potential Azure RBAC privilege escalation.
+- Investigated successful restore point deletions.
+- Analyzed 40 backup-related activity records.
+- Verified the Backup Management Service identity using Azure CLI.
+- Correlated deletion activity with a completed Azure Backup job.
+- Developed activity timeline visualizations.
+- Investigated security monitoring configuration changes.
+- Documented two professional threat hunting investigation reports.
+- Published 14 evidence screenshots.
+
+### Investigation Outcomes
+
+- Storage account key retrieval: Pending authorization verification.
+- Restore point deletion: Recommended Benign Positive classification based on identity, behavior, and timing evidence.
+- No malicious activity was confirmed during the lab.
+
+[View Lab 02 Documentation](./lab-02-threat-hunting-kql)
+
+## Portfolio Progress
+
+- 2 hands-on SOC Analyst labs completed.
+- 20 KQL queries documented.
+- 3 security investigation reports.
+- 34 evidence screenshots.
+- Microsoft SC-200 certification preparation in progress.
+
+All investigations were conducted in an authorized personal Azure training environment.
